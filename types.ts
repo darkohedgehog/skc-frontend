@@ -73,21 +73,16 @@ export type BlogType = {
     }>;
   };
 
-  export type StatutType = {
-    id: number;
-    title: string;
-    image?: {
-        id: number;
-        name: string;
-        alternativeText?: string;
-        caption?: string;
-        url: string;
-        formats?: {
-            thumbnail?: { url: string };
-            small?: { url: string };
-            medium?: { url: string };
-        };
-    };
+type StatutAttachment = {
+  id: number;
+  url?: string | null;
+  mime?: string | null;
+};
+
+export type StatutType = {
+  id: number;
+  title: string;
+  image?: StatutAttachment | StatutAttachment[] | null;
 };
 
 export type ReportType = {

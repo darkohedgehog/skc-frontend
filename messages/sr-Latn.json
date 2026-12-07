@@ -201,7 +201,7 @@
     },
       "Statut": {
         "loading": "Učitavanje statuta...",
-        "available": "Statut nije pronađen.",
+        "notFound": "Statut nije pronađen.",
         "download": "Preuzmi",
         "content": "Dokument nije dostupan u PDF formatu."
       },

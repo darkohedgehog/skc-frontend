@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { StatutType } from "../../../types";
-import Link from "next/link";
 import { FaDownload } from "react-icons/fa";
 
 async function fetchStatut(locale: string): Promise<StatutType | null> {
@@ -50,10 +49,16 @@ const StatutDocument = () => {
   if (!statut) {
     return (
       <div className="flex items-center justify-center text-red-500 h-screen mt-40">
-        {t('available')}
+        {t('notFound')}
       </div>
     );
   }
+
+  const attachments = Array.isArray(statut.image) ? statut.image : [statut.image];
+  const pdfs = attachments.filter((file): file is { id: number; url: string } =>
+    typeof file?.url === "string" && file.url.length > 0 &&
+    (file.mime === "application/pdf" || /\.pdf(?:[?#]|$)/i.test(file.url))
+  );
 
   return (
     <div className="px-10 md:px-20 py-10 flex flex-col items-center justify-center mt-28">
@@ -61,19 +66,21 @@ const StatutDocument = () => {
         {statut.title}
       </h1>
 
-      {statut.image?.url.endsWith(".pdf") ? (
-        <div className="flex justify-center my-10">
-          <Link
-            href={`${process.env.NEXT_PUBLIC_BASE_URL}${statut.image.url}`}
-            download
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <button aria-label='preuzmi dokument' className="flex space-x-2 items-center group bg-gradient-to-b from-indigo-500 to-blue-600 px-4 py-2 rounded-2xl text-white shadow-[0px_3px_0px_0px_rgba(255,255,255,0.1)_inset]">
-              <span>{t('download')}</span>{" "}
-              <FaDownload className="text-white group-hover:translate-x-1 stroke-[1px] h-3 w-3 mt-0.5 transition-transform duration-200" />
-            </button>
-          </Link>
+      {pdfs.length > 0 ? (
+        <div className="flex flex-col items-center gap-4 my-10">
+          {pdfs.map((file, index) => (
+            <a
+              key={file.id}
+              href={new URL(file.url, process.env.NEXT_PUBLIC_BASE_URL).href}
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex space-x-2 items-center group bg-gradient-to-b from-indigo-500 to-blue-600 px-4 py-2 rounded-2xl text-white shadow-[0px_3px_0px_0px_rgba(255,255,255,0.1)_inset]"
+            >
+              <span>{t("download")}{pdfs.length > 1 && ` (${index + 1})`}</span>
+              <FaDownload aria-hidden="true" className="text-white group-hover:translate-x-1 stroke-[1px] h-3 w-3 mt-0.5 transition-transform duration-200" />
+            </a>
+          ))}
         </div>
       ) : (
         <div className="text-center text-gray-600">
